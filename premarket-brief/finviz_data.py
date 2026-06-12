@@ -64,6 +64,34 @@ def get_quotes(tickers: List[str], api_key: str) -> Dict[str, Dict[str, Any]]:
     return quotes
 
 
+# Header-bar macro proxies: label -> ETF/proxy ticker Finviz returns.
+MACRO_PROXIES = [
+    ("S&P 500", "SPY"),
+    ("Nasdaq 100", "QQQ"),
+    ("Brent (BNO)", "BNO"),
+    ("Gold (GLD)", "GLD"),
+    ("VIX (VIXY)", "VIXY"),
+]
+
+
+def get_macro_snapshot(api_key: str) -> List[Dict[str, Any]]:
+    """Return the header-bar quotes for the macro proxies (label, price, change_pct)."""
+    client = FinvizClient(api_key=api_key)
+    tickers = [t for _, t in MACRO_PROXIES]
+    rows = {(r.get("ticker") or "").upper(): r for r in
+            client.get_multiple_stocks_fundamentals(tickers)}
+    out: List[Dict[str, Any]] = []
+    for label, t in MACRO_PROXIES:
+        r = rows.get(t.upper(), {})
+        out.append({
+            "label": label,
+            "ticker": t,
+            "price": _num(r.get("price")),
+            "change_pct": _num(r.get("change")),
+        })
+    return out
+
+
 def get_ticker_news(tickers: List[str], api_key: str, days_back: int = 1,
                     per_ticker: int = 3) -> Dict[str, List[Dict[str, Any]]]:
     """Return recent news headlines per ticker."""
