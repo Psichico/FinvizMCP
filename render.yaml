@@ -1,6 +1,7 @@
-# Render Blueprint for the pre-market brief web service.
+# Render Blueprint (must live at repo ROOT so Render's Blueprint feature finds it).
 # In Render: New > Blueprint > connect the Psichico/FinvizMCP repo. Render reads
-# this file, creates the service, then prompts you to fill the secret env vars.
+# this file, creates the service (rooted at premarket-brief/), then prompts you to
+# fill the secret env vars.
 services:
   - type: web
     name: premarket-brief
