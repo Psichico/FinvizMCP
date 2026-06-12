@@ -1,0 +1,9 @@
+flask==3.1.0
+gunicorn==23.0.0
+requests>=2.31.0
+pandas>=2.0.0
+beautifulsoup4>=4.12.0
+python-dotenv>=1.0.0
+google-genai>=1.0.0
+# Reuse this repo's tested Finviz client (pulls in its deps: pandas, requests, bs4, mcp, sec-edgar-api)
+finviz-mcp-server @ git+https://github.com/Psichico/FinvizMCP.git@main

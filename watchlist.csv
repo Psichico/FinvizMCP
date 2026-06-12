@@ -1,0 +1,11 @@
+# Premarket brief watchlist
+# One ticker per row. Columns: ticker,shares,note
+#   - ticker (required): stock symbol, e.g. AAPL
+#   - shares (optional): position size, used to weight portfolio-impact commentary
+#   - note   (optional): free text, shown in the brief for context
+# Lines starting with '#' and blank lines are ignored.
+# Edit this file on GitHub anytime — the brief reads it live each morning, no redeploy needed.
+ticker,shares,note
+AAPL,,
+MSFT,,
+NVDA,,

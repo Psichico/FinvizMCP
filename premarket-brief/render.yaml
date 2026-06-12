@@ -1,0 +1,32 @@
+# Render Blueprint for the pre-market brief web service.
+# In Render: New > Blueprint > connect the Psichico/FinvizMCP repo. Render reads
+# this file, creates the service, then prompts you to fill the secret env vars.
+services:
+  - type: web
+    name: premarket-brief
+    runtime: python
+    plan: free
+    rootDir: premarket-brief
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120 --workers 1
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: EMAIL_TO
+        value: j.patel.4779@westcliff.edu
+      - key: WATCHLIST_URL
+        value: https://raw.githubusercontent.com/Psichico/FinvizMCP/main/watchlist.csv
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      # --- Secrets: set these in the Render dashboard (sync:false = not in git) ---
+      - key: FINVIZ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: RUN_TOKEN
+        sync: false
