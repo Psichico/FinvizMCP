@@ -20,14 +20,18 @@ services:
         value: https://raw.githubusercontent.com/Psichico/FinvizMCP/main/watchlist.csv
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      # Render free tier blocks SMTP, so send over HTTPS via Brevo.
+      - key: EMAIL_PROVIDER
+        value: brevo
       # --- Secrets: set these in the Render dashboard (sync:false = not in git) ---
       - key: FINVIZ_API_KEY
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: SMTP_USER
+      - key: BREVO_API_KEY
         sync: false
-      - key: SMTP_PASS
+      # EMAIL_FROM must be a sender you've verified in Brevo (e.g. your Gmail).
+      - key: EMAIL_FROM
         sync: false
       - key: RUN_TOKEN
         sync: false

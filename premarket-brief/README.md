@@ -3,7 +3,8 @@
 A small web service that, when pinged, builds a pre-market brief for the tickers in
 [`watchlist.csv`](../watchlist.csv) and emails it to you. It pulls premarket quote
 data + news from **Finviz Elite**, writes a narrative with the **free Gemini API**,
-and sends the email over **Gmail SMTP**.
+and sends the email over the **Brevo HTTPS email API** (because Render's free tier
+blocks SMTP). An `smtp` transport is also built in for hosts that allow it.
 
 Designed to run on **Render's free web service** and be triggered every weekday at
 **6:00 AM Pacific** by a free external scheduler (**cron-job.org**), because Render's
@@ -21,10 +22,11 @@ cron-job.org (6am PT, Mon–Fri)  ──HTTPS GET /run?token=…──▶  Rende
 |--------|-----------------|
 | `FINVIZ_API_KEY` | Your Finviz Elite account → https://elite.finviz.com/elite.ashx |
 | `GEMINI_API_KEY` | Free at Google AI Studio → https://aistudio.google.com/apikey |
-| `SMTP_USER` / `SMTP_PASS` | A Gmail address + an **App Password** (not your normal password): https://myaccount.google.com/apppasswords (requires 2-Step Verification on) |
+| `BREVO_API_KEY` | Free at https://www.brevo.com → **SMTP & API → API Keys → Generate**. ~300 emails/day free. |
+| `EMAIL_FROM` | An email you **verify as a sender** in Brevo (Senders → add → click the confirmation email). Can be your Gmail. |
 | `RUN_TOKEN` | Any long random string you invent — it protects the `/run` URL |
 
-`EMAIL_TO` is pre-set to `j.patel.4779@westcliff.edu` in `render.yaml` (change it there if needed).
+`EMAIL_TO` is pre-set to `j.patel.4779@westcliff.edu` and `EMAIL_PROVIDER=brevo` in `render.yaml`.
 
 ## Deploy on Render
 
@@ -32,7 +34,7 @@ cron-job.org (6am PT, Mon–Fri)  ──HTTPS GET /run?token=…──▶  Rende
 2. Render → **New → Blueprint** → connect the `Psichico/FinvizMCP` repo. Render reads
    [`render.yaml`](render.yaml) and creates a free web service rooted at `premarket-brief/`.
 3. When prompted, fill the secret env vars from the table above
-   (`FINVIZ_API_KEY`, `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `RUN_TOKEN`).
+   (`FINVIZ_API_KEY`, `GEMINI_API_KEY`, `BREVO_API_KEY`, `EMAIL_FROM`, `RUN_TOKEN`).
 4. Deploy. When live you'll get a URL like `https://premarket-brief.onrender.com`.
 5. Test it: open `https://premarket-brief.onrender.com/run?token=YOUR_RUN_TOKEN&force=1`
    in a browser. You should get a JSON `{"status":"sent",...}` and an email within a minute.
@@ -72,13 +74,15 @@ python run_local.py --force    # actually sends a test email
 |-----|----------|---------|-------|
 | `FINVIZ_API_KEY` | yes | — | Finviz Elite key |
 | `GEMINI_API_KEY` | no | — | Omit to send a data-only brief (no AI narrative) |
-| `GEMINI_MODEL` | no | `gemini-2.0-flash` | Free-tier Gemini model |
-| `SMTP_USER` | yes | — | Gmail address |
-| `SMTP_PASS` | yes | — | Gmail **App Password** |
-| `SMTP_HOST` | no | `smtp.gmail.com` | |
-| `SMTP_PORT` | no | `465` | 465 (SSL) or 587 (STARTTLS) |
-| `EMAIL_FROM` | no | = `SMTP_USER` | |
+| `GEMINI_MODEL` | no | `gemini-2.5-flash` | Free-tier Gemini model |
+| `EMAIL_PROVIDER` | no | `brevo` if `BREVO_API_KEY` set, else `smtp` | `brevo` (HTTPS) or `smtp` |
+| `BREVO_API_KEY` | for brevo | — | Brevo API key (HTTPS send) |
+| `EMAIL_FROM` | yes | = `SMTP_USER` | Brevo: must be a **verified sender** |
 | `EMAIL_TO` | yes | — | Comma-separated recipients |
+| `SMTP_USER` | for smtp | — | Gmail address |
+| `SMTP_PASS` | for smtp | — | Gmail **App Password** |
+| `SMTP_HOST` | no | `smtp.gmail.com` | smtp transport only |
+| `SMTP_PORT` | no | `465` | 465 (SSL) or 587 (STARTTLS) |
 | `WATCHLIST_URL` | no | repo raw URL | Override watchlist source |
 | `RUN_TOKEN` | yes | — | Shared secret guarding `/run` |
 
